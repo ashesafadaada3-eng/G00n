@@ -1,0 +1,78 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+  <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+  <uses-permission android:name="android.permission.USE_FINGERPRINT"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+  <!-- Android TV (prosba z apki 2026-09-16). Obie cechy jako NIEwymagane: bez tego
+       telewizor uznaje apke za niezgodna (nie ma ekranu dotykowego), a telefon nie ma
+       leanbacka. Sam wpis nic nie wymusza, otwiera tylko instalacje na obu rodzajach
+       sprzetu. Pelnego interfejsu pod pilota to NIE daje, patrz MainActivity. -->
+  <uses-feature android:name="android.software.leanback" android:required="false"/>
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+  <!-- Blokada pionu w aktywnosci sama z siebie dokladala WYMAGANIE ekranu pionowego
+       (aapt: uses-feature android.hardware.screen.portrait), przez co telewizor uznawal
+       apke za niezgodna. Jawny wpis to odkreca. -->
+  <uses-feature android:name="android.hardware.screen.portrait" android:required="false"/>
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <category android:name="android.intent.category.BROWSABLE"/>
+      <data android:scheme="https"/>
+    </intent>
+  </queries>
+  <application android:name=".MainApplication" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:banner="@drawable/tv_banner" android:allowBackup="true" android:theme="@style/AppTheme" android:supportsRtl="true" android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config">
+    <!--
+      Expo Updates — ENABLED 2026-05-22 dla public release. Manifest serwowany
+      przez backend `/expo-updates/manifest` (api.goon-foss.org). Nowe JS-only
+      fixy idą OTA bez rebuilda APK; native change wymaga bumpa runtimeVersion
+      + nowego APK przez PackageInstaller.
+    -->
+    <meta-data android:name="expo.modules.updates.ENABLED" android:value="true"/>
+    <meta-data android:name="expo.modules.updates.EXPO_UPDATES_CHECK_ON_LAUNCH" android:value="ALWAYS"/>
+    <meta-data android:name="expo.modules.updates.EXPO_UPDATES_LAUNCH_WAIT_MS" android:value="0"/>
+    <meta-data android:name="expo.modules.updates.EXPO_UPDATE_URL" android:value="https://api.goon-foss.org/expo-updates/manifest"/>
+    <!-- MUSI byc recznie zsynchronizowane z app.json "runtimeVersion". Katalog android/
+         jest w repo (bare workflow), wiec zmiana app.json sama tego NIE przepisuje, robi to
+         dopiero prebuild. Rozjazd = APK siedzi na cudzym kanale OTA: przy 0.2.2 z wpisem 1.1
+         nowa aplikacja dostalaby baner migracji i kazala migrowac jeszcze raz, w kolko. -->
+    <meta-data android:name="expo.modules.updates.EXPO_RUNTIME_VERSION" android:value="1.4"/>
+    <!-- Chromecast. `GoogleCastOptionsProvider` bez wpisu RECEIVER_APPLICATION_ID sam
+         wybiera domyslny odbiornik Google (`DEFAULT_MEDIA_RECEIVER_APPLICATION_ID`), wiec
+         CELOWO nie rejestrujemy wlasnego: rejestracja w konsoli Google wiazalaby konto
+         Google z Goonem i przy tresci dla doroslych latwo o cofniecie identyfikatora. -->
+    <meta-data android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME" android:value="com.reactnative.googlecast.GoogleCastOptionsProvider"/>
+    <!-- Wpis wymagany przez Google Play Services. Jego brak wywracal apke na LineageOS,
+         gdy Chromium probowal podpiac skaner kodow (GOON-3B, 3 crashe od lipca). -->
+    <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version"/>
+    <activity android:name="com.reactnative.googlecast.RNGCExpandedControllerActivity"/>
+    <!-- Bez android:screenOrientation: pion wymusza MainActivity.onCreate (tylko poza TV),
+         bo wpis w manifescie dotyczylby tez aliasu telewizyjnego ponizej. -->
+    <activity android:name=".MainActivity" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:theme="@style/Theme.App.SplashScreen" android:exported="true" android:resizeableActivity="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="com.goon.mobile"/>
+      </intent-filter>
+    </activity>
+    <!-- Android TV. Bez wpisu LEANBACK_LAUNCHER apka nie pojawia sie na ekranie glownym
+         telewizora, mimo ze instaluje sie bez bledu. Banner (320x180) jest w <application>.
+         Alias tej samej aktywnosci (nie osobna klasa): dwie ReactActivity naraz walily
+         asercja przy pauzie (crash na TV), a nazwa .TvMainActivity zostaje, zeby skroty
+         na ekranach telewizorow dalej dzialaly. -->
+    <activity-alias android:name=".TvMainActivity" android:targetActivity=".MainActivity" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
+  </application>
+</manifest>

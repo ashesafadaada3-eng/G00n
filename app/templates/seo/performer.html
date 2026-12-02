@@ -1,0 +1,29 @@
+{% extends "seo/base.html" %}
+{% block title %}{{ performer.canonical_name }} — scenes & videos | Goon{% endblock %}
+{% block description %}Browse {{ scenes|length }} {{ performer.canonical_name }} scenes aggregated across multiple sources. Find where to watch — free metadata index by Goon.{% endblock %}
+{% block og_type %}profile{% endblock %}
+
+{% block jsonld %}
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"Person",
+  "name": {{ performer.canonical_name|tojson }},
+  {% if aliases %}"alternateName": {{ aliases|tojson }},{% endif %}
+  {% if performer.gender %}"gender": {{ performer.gender.value|tojson }},{% endif %}
+  {% if performer.country %}"nationality": {{ performer.country|tojson }},{% endif %}
+  "url": {{ canonical|tojson }}
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<h1>{{ performer.canonical_name }}</h1>
+<p class="meta">
+  {% if aliases %}aka {{ aliases|join(", ") }}<br>{% endif %}
+  {% if performer.gender %}{{ performer.gender.value|replace("_"," ") }}{% endif %}
+  {% if performer.country %} · {{ performer.country }}{% endif %}
+  · {{ scenes|length }} scenes indexed
+</p>
+{% include "seo/_cards.html" %}
+{% endblock %}

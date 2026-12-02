@@ -1,0 +1,13 @@
+{% extends "seo/base.html" %}
+{% block title %}Goon — adult scene metadata aggregator{% endblock %}
+{% block description %}Goon is an open-source aggregator indexing adult scenes across 30+ sources. Search by performer, studio or title and find where to watch — free, no account.{% endblock %}
+
+{% block content %}
+<h1>Find any scene, across every source</h1>
+<p class="meta">Goon indexes adult scene metadata from 30+ sites and links you to the
+source. Open-source, free, no account. Browse by
+<a href="{{ base_url }}/sitemap.xml">performer, studio or title</a>, or get the app for
+the full search + filters.</p>
+<h2>Latest indexed</h2>
+{% include "seo/_cards.html" %}
+{% endblock %}

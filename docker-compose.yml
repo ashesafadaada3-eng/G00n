@@ -1,0 +1,78 @@
+# Rotacja logow kontenerow: json-file bez limitu urosl na prodzie do 12 GB i zapchal
+# dysk (2026-09-14), Postgres nie mogl zakladac plikow tymczasowych.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "3"
+
+services:
+  db:
+    logging: *default-logging
+    image: postgres:16-alpine
+    shm_size: 1g  # parallel workers (np. seo.sitemap_index) potrzebują >64MB /dev/shm
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-goon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-goon}
+      POSTGRES_DB: ${POSTGRES_DB:-goon}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./alembic/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  api:
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Auto-apply pending migrations on startup, then exec uvicorn. Single API
+    # replica only — multi-replica deployments must run migrations out-of-band.
+    command:
+      - bash
+      - -c
+      - |
+        alembic upgrade head && \
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-goon}:${POSTGRES_PASSWORD:-goon}@db:5432/${POSTGRES_DB:-goon}
+      BACKEND_PUBLIC_URL: ${BACKEND_PUBLIC_URL:-}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["python", "-m", "app.scheduler.worker"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-goon}:${POSTGRES_PASSWORD:-goon}@db:5432/${POSTGRES_DB:-goon}
+      # Harmonogram ma 20 watkow (SCHEDULER_THREADS), domyslne 5 + 10 polaczen nie starczalo
+      # o 05:00 UTC. 30 miesci sie w max_connections 100 razem z api (15).
+      DB_POOL_SIZE: "10"
+      DB_MAX_OVERFLOW: "20"
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        # Worker waits for `api` so migrations are applied before any ingest job
+        # tries to write. `api` itself blocks on `db` healthcheck.
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  pgdata:

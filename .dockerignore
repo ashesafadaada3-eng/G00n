@@ -1,0 +1,14 @@
+# Obraz potrzebuje tylko pyproject.toml, constraints.txt, app i alembic; app, alembic
+# i scripts i tak przychodza na prodzie jako wolumeny (docker-compose.yml).
+.git
+mobile
+site
+marketing-shots
+launch
+deploy
+tests
+backups
+certs
+*.log
+**/__pycache__
+app/static

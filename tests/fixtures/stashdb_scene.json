@@ -1,0 +1,58 @@
+{
+  "id": "99999999-9999-4999-8999-999999999999",
+  "title": "The Great Heist",
+  "details": "A clever caper in three acts (extended cut).",
+  "release_date": "2024-08-15",
+  "date": "2024-08-15",
+  "duration": 1820,
+  "director": "Jane Doe",
+  "code": "BRZ-12345",
+  "updated": "2026-04-29T12:00:00Z",
+  "urls": [
+    {
+      "url": "https://theporndb.net/scenes/11111111-1111-4111-8111-111111111111",
+      "site": {"name": "ThePornDB"}
+    },
+    {
+      "url": "https://www.brazzers.com/video/12345/the-great-heist",
+      "site": {"name": "Brazzers"}
+    }
+  ],
+  "studio": {
+    "id": "stashdb-brz-id",
+    "name": "Brazzers Exxtra",
+    "parent": {"id": "stashdb-brz-parent", "name": "Brazzers"}
+  },
+  "performers": [
+    {
+      "as": "Mia M.",
+      "performer": {
+        "id": "perf-mia",
+        "name": "Mia Malkova",
+        "aliases": ["Madison Clover"],
+        "gender": "FEMALE",
+        "birthdate": {"date": "1992-07-01"},
+        "country": "US"
+      }
+    },
+    {
+      "as": null,
+      "performer": {
+        "id": "perf-johnny",
+        "name": "Johnny Sins",
+        "aliases": [],
+        "gender": "MALE",
+        "birthdate": {"date": "1978-12-31"},
+        "country": "US"
+      }
+    }
+  ],
+  "tags": [
+    {"id": "tag-heist", "name": "Heist"},
+    {"id": "tag-bigtits", "name": "Big Tits"}
+  ],
+  "fingerprints": [
+    {"hash": "0123456789abcdef", "algorithm": "PHASH", "duration": 1820},
+    {"hash": "deadbeefcafef00d", "algorithm": "OSHASH", "duration": 1820}
+  ]
+}

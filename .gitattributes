@@ -1,0 +1,2 @@
+# Latki patch-package musza miec LF, inaczej nie naloza sie na pliki z npm (autocrlf na Windowsie).
+mobile/patches/*.patch text eol=lf

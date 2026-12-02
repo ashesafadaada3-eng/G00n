@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "goon",
+    "slug": "goon",
+    "version": "0.4.5",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": false,
+    "runtimeVersion": "1.4",
+    "updates": {
+      "enabled": true,
+      "url": "https://api.goon-foss.org/expo-updates/manifest",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.goon.mobile"
+    },
+    "android": {
+      "package": "com.goon.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#15110D"
+      }
+    },
+    "splash": {
+      "image": "./assets/splash.png",
+      "backgroundColor": "#15110D",
+      "resizeMode": "contain"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-asset",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": false
+          }
+        }
+      ],
+      "expo-video",
+      "@sentry/react-native/expo",
+      "expo-font"
+    ],
+    "extra": {
+      "sentryDsn": "",
+      "sentryEnvironment": "production"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{% extends "seo/base.html" %}
+{% block title %}{{ studio.name }} — scenes & videos | Goon{% endblock %}
+{% block description %}{{ studio.name }} scenes aggregated across multiple sources{% if studio.network %} ({{ studio.network }}){% endif %}. Browse the latest {{ scenes|length }} releases — metadata index by Goon.{% endblock %}
+
+{% block jsonld %}
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"Organization",
+  "name": {{ studio.name|tojson }},
+  {% if studio.homepage_url %}"sameAs": {{ [studio.homepage_url]|tojson }},{% endif %}
+  "url": {{ canonical|tojson }}
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<h1>{{ studio.name }}</h1>
+<p class="meta">
+  {% if studio.network %}Network: {{ studio.network }} · {% endif %}{{ scenes|length }} scenes indexed
+</p>
+{% include "seo/_cards.html" %}
+{% endblock %}
